@@ -1,4 +1,4 @@
-﻿Contact: https://github.com/opeblow/ericore/security/advisories/new
+Contact: https://github.com/opeblow/ericore/security/advisories/new
 Expires: 2027-12-06T00:00:00Z
 Preferred-Languages: en
 Canonical: https://github.com/opeblow/ericore/.well-known/security.txt
