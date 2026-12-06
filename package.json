@@ -1,0 +1,21 @@
+{
+  "name": "ericore-evidence-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Evidence mining platform monorepo",
+  "type": "module",
+  "workspaces": [
+    "apps/cli",
+    "apps/command-center/api",
+    "apps/command-center/web",
+    "packages/*",
+    "services/*"
+  ],
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node apps/command-center/api/src/server.js",
+    "ericore": "node apps/cli/src/index.js",
+    "dev:command-center": "node apps/command-center/api/src/server.js",
+    "check:syntax": "node scripts/check-syntax.mjs"
+  }
+}
