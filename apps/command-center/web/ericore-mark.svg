@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t d">
+  <title id="t">EriCore</title><desc id="d">An evidence mark formed by a green core and an open amber record frame.</desc>
+  <rect width="64" height="64" rx="15" fill="#171b19"/>
+  <path d="M18 17h27v7H25v7h16v7H25v7h20v7H18z" fill="#b7e87c"/>
+  <path d="M49 17v9M49 47v5" fill="none" stroke="#e3b777" stroke-width="4" stroke-linecap="round"/>
+</svg>
