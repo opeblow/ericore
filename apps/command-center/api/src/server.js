@@ -3,25 +3,36 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db, now, appendEvent, uuid } from '../../../../packages/persistence/src/index.js';
+import { db, now, appendEvent, uuid, closeDatabase } from '../../../../packages/persistence/src/index.js';
 import { needsSetup, setupOwner, login, authenticate, logout } from '../../../../packages/identity/src/index.js';
 import { recordAdapterResult, fetchPegelOnline } from '../../../../packages/source-adapters/src/index.js';
 import { theilSenProjection, attachProvenance } from '../../../../packages/compute/src/index.js';
-import { loadConfig } from '../../../../packages/config/src/index.js';
+import { config } from '../../../../packages/config/src/index.js';
 import { dashboard, listMarkets, listCandidates, candidateDetail, createCandidate, reviewCandidate, setMode, kill, releaseKill, auditEvents, verifyLedger, sourceHealth } from '../../../../services/orchestrator/src/workflow.js';
 import { fetchMarketSnapshot, sanitizeMarket } from '../../../../services/market-poller/src/index.js';
 
 const webRoot = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'web');
-const config = loadConfig();
 const port = config.port;
 const host = config.host;
 const cookieName = 'ericore_session';
 const marketValidators=new Map();
+const requestBuckets=new Map();
 const cookies = header => Object.fromEntries(String(header||'').split(';').map(x=>x.trim().split(/=(.*)/s)).filter(x=>x[0]).map(([k,v])=>[k,decodeURIComponent(v||'')]));
 function json(res,value,status=200){res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));}
 async function body(req,max=1_000_000){let raw='',size=0;for await(const chunk of req){size+=chunk.length;if(size>max)throw Object.assign(new Error('Request too large'),{status:413});raw+=chunk;}try{return raw?JSON.parse(raw):{};}catch{throw Object.assign(new Error('Invalid JSON body'),{status:400});}}
 function setSession(res,result){const secure=config.secureCookie?'; Secure':'';res.setHeader('Set-Cookie',[`${cookieName}=${encodeURIComponent(result.token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${secure}`,`ericore_csrf=${encodeURIComponent(result.csrf)}; SameSite=Strict; Path=/; Max-Age=604800${secure}`]);}
-function clearSession(res){res.setHeader('Set-Cookie',[`${cookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0`,`ericore_csrf=; SameSite=Strict; Path=/; Max-Age=0`]);}
+function clearSession(res){const secure=config.secureCookie?'; Secure':'';res.setHeader('Set-Cookie',[`${cookieName}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`,`ericore_csrf=; SameSite=Strict; Path=/; Max-Age=0${secure}`]);}
+function enforceRateLimit(req,res,limit,windowMs,bucketName='mutation'){
+  const key=`${req.socket.remoteAddress||'unknown'}:${bucketName}`,at=Date.now(),bucket=requestBuckets.get(key);
+  if(requestBuckets.size>5000)for(const [ip,value] of requestBuckets)if(at-value.startedAt>=windowMs)requestBuckets.delete(ip);
+  if(!bucket||at-bucket.startedAt>=windowMs){
+    if(requestBuckets.size>=10_000){json(res,{error:'Temporarily rate limited'},429);return true;}
+    requestBuckets.set(key,{startedAt:at,count:1});
+  }
+  else if(bucket.count>=limit){res.setHeader('retry-after',String(Math.ceil((windowMs-(at-bucket.startedAt))/1000)));json(res,{error:'Too many requests'},429);return true;}
+  else bucket.count++;
+  return false;
+}
 async function syncMarketFeed(tenantId){
   const validators=marketValidators.get(tenantId)||{};
   let snapshot;try{snapshot=await fetchMarketSnapshot(validators)}catch(error){throw Object.assign(error,{status:502});}
@@ -40,6 +51,18 @@ async function syncMarketFeed(tenantId){
 }
 const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,`http://${req.headers.host||'localhost'}`);
+  const requestId=uuid();
+  res.setHeader('x-request-id',requestId);
+  if(['POST','PUT','PATCH','DELETE'].includes(req.method)&&req.headers.origin&&req.headers.origin!==config.appUrl)return json(res,{error:'Origin validation failed'},403);
+  res.setHeader('x-content-type-options','nosniff');
+  res.setHeader('referrer-policy','same-origin');
+  res.setHeader('x-frame-options','DENY');
+  res.setHeader('permissions-policy','camera=(), microphone=(), geolocation=()');
+  if(req.method==='GET'&&url.pathname==='/health/live')return json(res,{status:'live'});
+  if(req.method==='GET'&&url.pathname==='/health/ready'){
+    try{db.prepare('SELECT COUNT(*) AS tenants FROM tenants').get();return json(res,{status:'ready'});}
+    catch{return json(res,{status:'not_ready'},503);}
+  }
   if(url.pathname.startsWith('/api/')){
     try{
       if(url.pathname==='/api/session'&&req.method==='GET'){
@@ -47,10 +70,12 @@ const server=http.createServer(async(req,res)=>{
         return json(res,{needsSetup:needsSetup(),user:session?.user||null,csrf:session?.csrf||null});
       }
       if(url.pathname==='/api/setup'&&req.method==='POST'){
+        if(enforceRateLimit(req,res,10,15*60_000,'setup'))return;
         const input=await body(req);const result=await setupOwner(String(input.email||''),String(input.password||''),String(input.workspace||'My workspace'));
         setSession(res,result);return json(res,{user:result.user,csrf:result.csrf},201);
       }
       if(url.pathname==='/api/login'&&req.method==='POST'){
+        if(enforceRateLimit(req,res,10,15*60_000,'login'))return;
         const input=await body(req);const result=await login(String(input.email||''),String(input.password||''));setSession(res,result);return json(res,{user:result.user,csrf:result.csrf});
       }
       const session=authenticate(cookies(req.headers.cookie)[cookieName]);
@@ -58,6 +83,7 @@ const server=http.createServer(async(req,res)=>{
       if(!session)return json(res,{error:'Authentication required'},401);
       const tenantId=session.user.tenantId;
       if(['POST','PUT','PATCH','DELETE'].includes(req.method)){
+        if(enforceRateLimit(req,res,300,15*60_000))return;
         const c=cookies(req.headers.cookie);if(!session.csrf||req.headers['x-csrf-token']!==session.csrf||c.ericore_csrf!==session.csrf)return json(res,{error:'CSRF validation failed'},403);
         if(!['owner','operator'].includes(session.user.role))return json(res,{error:'Operator role required'},403);
       }
@@ -89,7 +115,7 @@ const server=http.createServer(async(req,res)=>{
       if(url.pathname==='/api/timeline'&&req.method==='GET')return json(res,auditEvents(tenantId,Number(url.searchParams.get('limit'))||100));
       if(url.pathname==='/api/audit/verify'&&req.method==='GET')return json(res,verifyLedger(tenantId));
       if(url.pathname==='/api/sources'&&req.method==='GET')return json(res,sourceHealth(tenantId));
-      if(url.pathname==='/api/settings'&&req.method==='GET')return json(res,{mode:dashboard(tenantId).mode,liveSubmissionEnabled:false,contractVerified:false,apiKeyConfigured:Boolean(process.env.DELPHI_API_ACCESS_KEY)});
+      if(url.pathname==='/api/settings'&&req.method==='GET')return json(res,{mode:dashboard(tenantId).mode,liveSubmissionEnabled:false,contractVerified:false});
       if(url.pathname==='/api/stream'&&req.method==='GET'){
         res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache','connection':'keep-alive'});res.write(`event: status\ndata: ${JSON.stringify(dashboard(tenantId))}\n\n`);
         let last=Number(db.prepare('SELECT COALESCE(MAX(seq),0) seq FROM events WHERE tenant_id=?').get(tenantId).seq);
@@ -97,7 +123,11 @@ const server=http.createServer(async(req,res)=>{
         req.on('close',()=>clearInterval(timer));return;
       }
       return json(res,{error:'Not found'},404);
-    }catch(error){return json(res,{error:error.message||'Internal error'},error.status||500);}
+    }catch(error){
+      const status=error.status||500;
+      if(status>=500){console.error(JSON.stringify({level:'error',event:'api.request_failed',requestId,status,method:req.method,path:url.pathname,errorCode:error.code||'internal_error'}));return json(res,{error:'Internal server error',requestId},status);}
+      return json(res,{error:error.message||'Request failed',requestId},status);
+    }
   }
   const relative=url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname);
   const file=resolve(webRoot,`.${relative}`);
@@ -105,4 +135,8 @@ const server=http.createServer(async(req,res)=>{
   try{const data=await readFile(file);const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream','x-content-type-options':'nosniff','referrer-policy':'same-origin','content-security-policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; img-src 'self' data:",'cache-control':'no-store'});res.end(data);}catch{res.writeHead(404);res.end('Not found');}
 });
 async function pollMarkets(){for(const tenant of db.prepare('SELECT id FROM tenants').all()){try{await syncMarketFeed(tenant.id);recordAdapterResult(tenant.id,'market-feed');}catch(error){recordAdapterResult(tenant.id,'market-feed',error);}}setTimeout(pollMarkets,60_000).unref();}
-server.listen(port,host,()=>{console.log(`EriCore Command Center on http://${host}:${port} · local authenticated workspace · dry-run only`);pollMarkets();});
+server.listen(port,host,()=>{console.log(JSON.stringify({level:'info',event:'server.ready',host,port,mode:'dry-run'}));if(process.env.NODE_ENV!=='test')pollMarkets();});
+for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{
+  server.close(()=>{try{closeDatabase();}finally{process.exit(0);}});
+  setTimeout(()=>process.exit(1),10_000).unref();
+});
