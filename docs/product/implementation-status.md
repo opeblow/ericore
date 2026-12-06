@@ -15,8 +15,9 @@ This status distinguishes working code from planned architecture. A folder or RE
 | Delphi contract, terms, submitter, outbox, receipt polling | Not implemented; live writes disabled | `services/submitter` |
 | PostgreSQL RLS, Redis, S3/KMS | Not implemented | `infra/` |
 | Production multi-user auth and isolation | Not ready | `packages/identity` |
-| Alerts, tracing, backup/restore, deployment | Not implemented | `docs/runbooks`, `infra/` |
-| Full quality and end-to-end gates | Not implemented | CI currently checks JavaScript syntax only |
+| Single-operator dry-run container deployment | Implemented; Docker execution unverified here | `docker-compose.yml`, `infra/docker/Dockerfile`, `docs/deploy.md` |
+| Alerts, tracing, automated backup/restore | Not implemented | `docs/runbooks`, `infra/` |
+| Full quality and end-to-end gates | Partial | CI runs syntax, config/policy/compute tests, a local HTTP fixture flow, doctor, and image build; broader security/tenant suites remain open |
 
 ## Release gate
 
