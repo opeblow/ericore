@@ -1,5 +1,5 @@
-﻿# Governance
+# Governance
 
-EriCore documentation changes are reviewed through pull requests. Until additional maintainers are assigned, the repository owner is the release authority.
+EriCore is maintained through reviewed pull requests. Until maintainers and ownership are formally assigned, the repository owner acts as final maintainer and release authority.
 
-Changes to security posture, privacy claims, threat models, architecture boundaries or launch gates require explicit review. A documentation change cannot approve production release. Public participation follows `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`.
+Changes to live submission, policy gates, secrets, tenant isolation, external data egress, and the public explorer require explicit maintainer approval. Autonomous and production releases require an approved release checklist and recorded rollback plan. Community participation follows `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`.
