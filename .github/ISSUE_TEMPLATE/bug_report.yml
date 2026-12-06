@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible product defect
+body:
+  - type: markdown
+    attributes:
+      value: Do not include API keys, personal data, private source catalogues, or production submission contents.
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      placeholder: apps/command-center or packages/policy
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and reproduction steps
+    validations:
+      required: true
