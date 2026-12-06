@@ -1,15 +1,19 @@
-﻿# Security policy
+# Security policy
 
-## Scope
+## Supported versions
 
-This public repository contains EriCore security and architecture documentation only. It is not a runnable service and does not authorize production use.
+Only the latest supported default branch is currently receiving security fixes. There are no published releases yet.
 
-## Report a vulnerability
+## Reporting a vulnerability
 
-Do not file exploitable details in a public issue. Use [GitHub private vulnerability reporting](https://github.com/opeblow/ericore/security/advisories/new). Include affected component, impact, safe reproduction steps and mitigation. Do not include credentials, private keys, personal data or source snapshots.
+Please do not open a public issue for a vulnerability. Use GitHub's private vulnerability reporting for this repository. Include the affected component, impact, reproduction steps, and any safe mitigation. Do not include API keys, private keys, personal information, or Delphi account identifiers.
 
-Reports are acknowledged within five business days, with a status update within ten business days. Remediation and disclosure timing will be coordinated with the reporter.
+We will acknowledge reports within five business days and provide a status update within ten business days. We will coordinate a fix and disclosure timeline with the reporter.
 
-## Security boundary
+## Security boundaries
 
-The production readiness decision is NO-GO. Live submission, custody, wallet signing and public signup are not authorized by this documentation. See `docs/LAUNCH-CHECKLIST.md`.
+- The current app is a local single-process foundation; it is not certified for internet exposure or multi-tenant production use.
+- Live Delphi submission is disabled. Do not enable it by setting an environment variable or changing the UI alone.
+- Do not store API keys in browser storage, source control, logs, fixtures, or SQLite plaintext.
+- Source fetching must use explicit host/path allowlists, bounded responses, timeouts, and redirect denial.
+- A production launch requires independent authz, tenant isolation, dependency, and threat-model review.
