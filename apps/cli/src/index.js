@@ -14,8 +14,16 @@ if (command === 'dry-run') {
   const gate = evaluateCandidate(demo, { mode: 'dry-run' });
   console.log(JSON.stringify({ mode: 'dry-run', market: demo.market, fact: demoFact, fingerprint: fingerprint(demoFact), idempotencyKey: idempotencyKey(demo.market, fingerprint(demoFact)), gate }, null, 2));
 } else if (command === 'doctor') {
-  const checks={nodeMajor:Number(process.versions.node.split('.')[0]),sqlite:typeof process.getBuiltinModule==='function'&&Boolean(process.getBuiltinModule('node:sqlite')),liveSubmissionEnabled:false};
-  console.log(JSON.stringify({status:checks.nodeMajor>=22&&checks.sqlite?'ready':'needs_attention',mode:'dry-run',...checks,delphiCredentialsConfigured:Boolean(process.env.DELPHI_API_ACCESS_KEY),contractVerified:false,note:'Live evidence submission stays disabled until the Delphi skill and OpenAPI contract are verified and a submitter is implemented.'},null,2));
+  try {
+    const { db } = await import('../../../packages/persistence/src/index.js');
+    const checks={nodeMajor:Number(process.versions.node.split('.')[0]),sqlite:typeof process.getBuiltinModule==='function'&&Boolean(process.getBuiltinModule('node:sqlite')),database:db.prepare('SELECT 1 AS ok').get()?.ok===1,liveSubmissionEnabled:false};
+    const status=checks.nodeMajor>=22&&checks.sqlite&&checks.database?'ready':'needs_attention';
+    console.log(JSON.stringify({status,mode:'dry-run',...checks,contractVerified:false,note:'Local database is reachable. Live evidence submission remains disabled and is not implemented.'},null,2));
+    if(status!=='ready')process.exitCode=1;
+  } catch {
+    console.error(JSON.stringify({status:'needs_attention',mode:'dry-run',database:false,liveSubmissionEnabled:false,note:'Database or runtime preflight failed; no private paths or credentials are shown.'},null,2));
+    process.exitCode=1;
+  }
 } else if (command === 'markets') {
   try {const response=await fetch('https://competition.delphi.fyi/markets.json',{headers:{accept:'application/json','user-agent':'EriCore-Evidence-Miner/0.1'},redirect:'error',signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error(`Market feed returned HTTP ${response.status}`);const records=await response.json();if(!Array.isArray(records))throw new Error('Market feed schema changed: expected an array');const rows=records.filter(m=>m&&typeof m.address==='string'&&typeof m.question==='string').map(m=>({address:m.address.toLowerCase(),question:m.question,status:m.status,evidenceOpen:m.evidenceOpen===true,evidenceCutoffAt:m.evidenceCutoffAt||null,closesAt:m.closesAt||null}));console.log(JSON.stringify(rows,null,2));}catch(error){console.error(`Unable to read Delphi market feed: ${error.message}`);process.exitCode=1;}
 } else {
