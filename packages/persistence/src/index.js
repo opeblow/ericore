@@ -1,11 +1,13 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { chmodSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { config } from '../../config/src/index.js';
 
-const dbPath = resolve(process.env.ERICORE_DB_PATH || './data/ericore.sqlite');
-mkdirSync(dirname(dbPath), { recursive: true });
+const dbPath = resolve(config.databasePath);
+mkdirSync(dirname(dbPath), { recursive: true, mode: 0o700 });
 export const db = new DatabaseSync(dbPath);
+if (process.platform !== 'win32') chmodSync(dbPath, 0o600);
 db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
 db.exec(`
 CREATE TABLE IF NOT EXISTS tenants(id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL);
@@ -32,6 +34,7 @@ CREATE TRIGGER IF NOT EXISTS source_snapshots_immutable_delete BEFORE DELETE ON 
 
 export const now = () => new Date().toISOString();
 export const uuid = () => randomUUID();
+export function closeDatabase() { db.close(); }
 export function appendEvent(tenantId, type, payload) {
   const last = db.prepare('SELECT hash FROM events WHERE tenant_id=? ORDER BY seq DESC LIMIT 1').get(tenantId);
   const prevHash = last?.hash || '';
