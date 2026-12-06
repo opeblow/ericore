@@ -1,4 +1,4 @@
-﻿# EriCore — Public Security and Architecture Notes
+# EriCore — Public Security and Architecture Notes
 
 <p align="center"><strong>Primary measurements in. Reproducible evidence out.</strong></p>
 
@@ -16,6 +16,7 @@ EriCore is an evidence-mining product concept. **Eri** means “evidence” in Y
 - [Repository scope](#repository-scope)
 - [The problem](#the-problem)
 - [Architecture](#architecture)
+- [Interface previews](#interface-previews)
 - [How this export was built](#how-this-export-was-built)
 - [Security and privacy documentation](#security-and-privacy-documentation)
 - [Readiness and limitations](#readiness-and-limitations)
@@ -38,6 +39,90 @@ Evidence products need to preserve the path from an external observation to a re
 The diagram describes target service boundaries. Dashed nodes and TARGET labels are planned capabilities; the image does not attest that they have been deployed.
 
 ![EriCore target architecture](docs/architecture/ericore-system-architecture.svg)
+
+## Interface previews
+
+These are UI-only previews captured from the local application. Account names, market records, measurements and audit entries are synthetic. Source labels and calculation details are generalized for this public export. The previews do not include or replace the application code.
+
+<details><summary>00 - Landing page</summary>
+
+An editorial introduction to the evidence workflow and its dry-run status.
+
+![EriCore landing page](docs/previews/00-landing.png)
+
+</details>
+
+<details><summary>00 - Workspace setup</summary>
+
+First-run owner and workspace creation screen.
+
+![EriCore setup screen](docs/previews/00-setup.png)
+
+</details>
+
+<details><summary>01 - Overview</summary>
+
+Workspace status, eligibility, local ledger and next actions.
+
+![EriCore overview](docs/previews/01-overview.png)
+
+</details>
+
+<details><summary>02 - Markets</summary>
+
+Synthetic market metadata and evidence availability.
+
+![EriCore markets](docs/previews/02-markets.png)
+
+</details>
+
+<details><summary>03 - Candidate queue</summary>
+
+Synthetic fact, provenance, policy result and review controls.
+
+![EriCore candidate queue](docs/previews/03-candidate-queue.png)
+
+</details>
+
+<details><summary>04 - Timeline</summary>
+
+Submission history and the disabled live-submission state.
+
+![EriCore timeline](docs/previews/04-timeline.png)
+
+</details>
+
+<details><summary>05 - Sources</summary>
+
+Generalized source connection health without publishing the source catalogue.
+
+![EriCore source connections](docs/previews/05-sources.png)
+
+</details>
+
+<details><summary>06 - Audit log</summary>
+
+Synthetic event history and audit-chain verification control.
+
+![EriCore audit log](docs/previews/06-audit-log.png)
+
+</details>
+
+<details><summary>07 - Settings</summary>
+
+Operating mode, integration readiness and emergency controls.
+
+![EriCore settings](docs/previews/07-settings.png)
+
+</details>
+
+<details><summary>08 - New candidate</summary>
+
+Candidate drafting form with generalized source endpoint fields.
+
+![EriCore candidate form](docs/previews/08-new-candidate.png)
+
+</details>
 
 ## How this export was built
 
@@ -70,6 +155,17 @@ The documents were prepared from a review of the local workspace and the attache
 |-- docs/
 |   |-- architecture/
 |   |   \-- ericore-system-architecture.svg
+|   |-- previews/
+|   |   |-- 00-landing.png
+|   |   |-- 00-setup.png
+|   |   |-- 01-overview.png
+|   |   |-- 02-markets.png
+|   |   |-- 03-candidate-queue.png
+|   |   |-- 04-timeline.png
+|   |   |-- 05-sources.png
+|   |   |-- 06-audit-log.png
+|   |   |-- 07-settings.png
+|   |   \-- 08-new-candidate.png
 |   |-- ASVS-CHECKLIST.md
 |   |-- COMPLIANCE.md
 |   |-- DATA-MAP.md
