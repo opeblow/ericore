@@ -1,0 +1,63 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1220" viewBox="0 0 1920 1220" role="img" aria-labelledby="title desc">
+  <title id="title">EriCore evidence platform architecture</title>
+  <desc id="desc">Target production flow from primary market and source data through deterministic compute, verification, human approval and the isolated Delphi submitter, supported by a control plane and platform infrastructure.</desc>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#111716"/><stop offset="1" stop-color="#090d0c"/></linearGradient>
+    <linearGradient id="accent" x2="1"><stop stop-color="#c8ed8b"/><stop offset="1" stop-color="#80d7a4"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-25%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".25"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#83a995"/></marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b9e783"/></marker>
+    <style>
+      text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#e8efea}.eyebrow{font-size:16px;font-weight:700;letter-spacing:3px;fill:#9eaaa2}.title{font-size:43px;font-weight:650;letter-spacing:-1.7px}.subtitle{font-size:19px;fill:#a4b1a9}.lane{font-size:15px;font-weight:700;letter-spacing:2.1px;fill:#a6b3aa}.nodeTitle{font-size:17px;font-weight:650}.nodeBody{font-size:13px;fill:#aab7ae}.nodeTag{font-size:11px;font-weight:700;letter-spacing:1px;fill:#b9e783}.infraTitle{font-size:15px;font-weight:650}.infraBody{font-size:12px;fill:#9ba89f}.foot{font-size:13px;fill:#7f8d84}
+    </style>
+  </defs>
+  <rect width="1920" height="1220" rx="28" fill="url(#bg)"/>
+  <circle cx="1620" cy="160" r="250" fill="#a6db8a" opacity=".035"/><circle cx="250" cy="1040" r="300" fill="#7ccfa1" opacity=".025"/>
+  <text x="82" y="78" class="eyebrow">EriCore · SYSTEM ARCHITECTURE</text>
+  <text x="82" y="136" class="title">From primary measurement to accountable evidence</text>
+  <text x="84" y="174" class="subtitle">The production target separates untrusted data, deterministic decisions, human control, and external writes.</text>
+
+  <rect x="64" y="212" width="1792" height="414" rx="20" fill="#121a17" stroke="#28372f"/>
+  <text x="92" y="250" class="lane">01 · EVIDENCE DATA PLANE</text>
+  <text x="92" y="276" class="foot">Untrusted inputs enter at left. Facts remain reproducible from immutable snapshots.</text>
+
+  <!-- Main pipeline nodes -->
+  <g filter="url(#shadow)">
+    <g><rect x="92" y="315" width="248" height="132" rx="13" fill="#1a2420" stroke="#35483c"/><text x="112" y="350" class="nodeTag">DISCOVERY</text><text x="112" y="382" class="nodeTitle">Markets &amp; specs</text><text x="112" y="408" class="nodeBody">Official feed · resolution rules</text><text x="112" y="428" class="nodeBody">Cutoffs · eligibility · snapshots</text></g>
+    <g><rect x="380" y="315" width="248" height="132" rx="13" fill="#1a2420" stroke="#35483c"/><text x="400" y="350" class="nodeTag">SCHEDULING</text><text x="400" y="382" class="nodeTitle">Planner</text><text x="400" y="408" class="nodeBody">Expected value · novelty</text><text x="400" y="428" class="nodeBody">Market slots · UTC limits</text></g>
+    <g><rect x="668" y="315" width="248" height="132" rx="13" fill="#1a2420" stroke="#35483c"/><text x="688" y="350" class="nodeTag">CONTROLLED EGRESS</text><text x="688" y="382" class="nodeTitle">Source adapters</text><text x="688" y="408" class="nodeBody">Host/path allowlists · rate limits</text><text x="688" y="428" class="nodeBody">Parsing · circuit breakers</text></g>
+    <g><rect x="956" y="315" width="248" height="132" rx="13" fill="#1a2420" stroke="#35483c"/><text x="976" y="350" class="nodeTag">PROVENANCE</text><text x="976" y="382" class="nodeTitle">Snapshot store</text><text x="976" y="408" class="nodeBody">Content-addressed inputs</text><text x="976" y="428" class="nodeBody">Tenant-scoped immutable history</text></g>
+    <g><rect x="1244" y="315" width="248" height="132" rx="13" fill="#1d2921" stroke="#526b47"/><text x="1264" y="350" class="nodeTag">NO LLM MATH</text><text x="1264" y="382" class="nodeTitle">Deterministic compute</text><text x="1264" y="408" class="nodeBody">Deterministic method · uncertainty ranges</text><text x="1264" y="428" class="nodeBody">Typed facts · input hash</text></g>
+    <g><rect x="1532" y="315" width="286" height="132" rx="13" fill="#1d2921" stroke="#526b47"/><text x="1552" y="350" class="nodeTag">STRUCTURED EVIDENCE</text><text x="1552" y="382" class="nodeTitle">Novelty &amp; composition</text><text x="1552" y="408" class="nodeBody">Fact-first note · source links</text><text x="1552" y="428" class="nodeBody">Candidate score · uncertainty</text></g>
+  </g>
+  <g stroke="#83a995" stroke-width="2.2" fill="none" marker-end="url(#arrow)">
+    <path d="M340 381H370"/><path d="M628 381H658"/><path d="M916 381H946"/><path d="M1204 381H1234"/><path d="M1492 381H1522"/>
+  </g>
+  <path d="M1675 447V484H248V465" fill="none" stroke="#83a995" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)" opacity=".65"/>
+  <text x="864" y="478" class="foot" text-anchor="middle">Market changes and verdict learning feed the next planning cycle</text>
+
+  <rect x="64" y="650" width="1792" height="250" rx="20" fill="#141a16" stroke="#394332"/>
+  <text x="92" y="688" class="lane">02 · VERIFICATION, POLICY &amp; HUMAN CONTROL</text>
+  <g filter="url(#shadow)">
+    <g><rect x="112" y="730" width="300" height="116" rx="13" fill="#1b2420" stroke="#435348"/><text x="136" y="766" class="nodeTag">REPRODUCIBILITY</text><text x="136" y="798" class="nodeTitle">Independent verifier</text><text x="136" y="824" class="nodeBody">Reload snapshot · recompute · compare</text></g>
+    <g><rect x="464" y="730" width="300" height="116" rx="13" fill="#22251c" stroke="#655b36"/><text x="488" y="766" class="nodeTag" fill="#e8cf86">HARD RULES</text><text x="488" y="798" class="nodeTitle">Deterministic policy gate</text><text x="488" y="824" class="nodeBody">Banned content · quotas · direction</text></g>
+    <g><rect x="816" y="730" width="300" height="116" rx="13" fill="#22251c" stroke="#655b36"/><text x="840" y="766" class="nodeTag" fill="#e8cf86">SUPERVISED MODE</text><text x="840" y="798" class="nodeTitle">Operator Command Center</text><text x="840" y="824" class="nodeBody">Inspect evidence · approve · reject · stop</text></g>
+    <g><rect x="1168" y="730" width="300" height="116" rx="13" fill="#20241d" stroke="#6a6542" stroke-dasharray="7 5"/><text x="1192" y="766" class="nodeTag" fill="#e8cf86">ISOLATED WRITES</text><text x="1192" y="798" class="nodeTitle">Submitter + outbox</text><text x="1192" y="824" class="nodeBody">Idempotency · receipt polling · retry</text></g>
+    <g><rect x="1520" y="730" width="284" height="116" rx="13" fill="#20241d" stroke="#6a6542" stroke-dasharray="7 5"/><text x="1544" y="766" class="nodeTag" fill="#e8cf86">EXTERNAL CONTRACT</text><text x="1544" y="798" class="nodeTitle">Delphi Evidence API</text><text x="1544" y="824" class="nodeBody">Terms · limits · verdicts · rewards</text></g>
+  </g>
+  <g stroke="#b9e783" stroke-width="2.2" fill="none" marker-end="url(#arrowAccent)">
+    <path d="M412 788H454"/><path d="M764 788H806"/><path d="M1116 788H1158"/><path d="M1468 788H1510"/>
+  </g>
+
+  <rect x="64" y="924" width="1792" height="214" rx="20" fill="#101613" stroke="#2b3931"/>
+  <text x="92" y="962" class="lane">03 · PLATFORM FOUNDATIONS</text>
+  <g>
+    <rect x="108" y="990" width="390" height="100" rx="12" fill="#161e1a" stroke="#34443a"/><text x="132" y="1026" class="infraTitle">PostgreSQL · tenant isolation</text><text x="132" y="1052" class="infraBody">System of record · RLS · append-only roles</text><text x="132" y="1074" class="infraBody">TARGET · local slice currently uses SQLite</text>
+    <rect x="534" y="990" width="390" height="100" rx="12" fill="#161e1a" stroke="#34443a"/><text x="558" y="1026" class="infraTitle">Redis · durable queues</text><text x="558" y="1052" class="infraBody">Retries · scheduled jobs · pub/sub · fair use</text><text x="558" y="1074" class="infraBody">TARGET · queue workers not wired yet</text>
+    <rect x="960" y="990" width="390" height="100" rx="12" fill="#161e1a" stroke="#34443a"/><text x="984" y="1026" class="infraTitle">Object storage · KMS</text><text x="984" y="1052" class="infraBody">Large snapshots · envelope-encrypted secrets</text><text x="984" y="1074" class="infraBody">TARGET · not provisioned</text>
+    <rect x="1386" y="990" width="418" height="100" rx="12" fill="#161e1a" stroke="#34443a"/><text x="1410" y="1026" class="infraTitle">Observability · egress proxy</text><text x="1410" y="1052" class="infraBody">Traces · redacted logs · allowlisted outbound paths</text><text x="1410" y="1074" class="infraBody">TARGET · local adapter checks only</text>
+  </g>
+  <text x="92" y="1178" class="foot">Solid nodes describe the product boundary. Dashed nodes and TARGET labels are planned production capabilities; live Delphi writes remain disabled.</text>
+</svg>
+
+
