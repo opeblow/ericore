@@ -33,6 +33,7 @@
 - [8. Technology stack](#8-technology-stack)
 - [9. Repository map](#9-repository-map)
 - [10. Quick start](#10-quick-start)
+- [Deploy the single-operator dry-run workbench](docs/deploy.md)
 - [11. Operator workflow](#11-operator-workflow)
 - [12. CLI reference](#12-cli-reference)
 - [13. Local API reference](#13-local-api-reference)
@@ -117,7 +118,7 @@ The product goal is to find evidence that is **computed from instruments and pri
 - API-key vaulting, submitter-only egress, transactional outbox, receipt polling, duplicate-refund reconciliation, and live strike ingestion.
 - Independent recomputation worker and complete novelty/MinHash pipeline.
 - Durable BullMQ queues, PostgreSQL RLS, S3-compatible object storage, KMS envelope encryption, hosted authentication/MFA, or production alerting.
-- Autonomous mode, production deployment, restore drills, multi-tenant authorization review, or evidence explorer.
+- Autonomous mode, production-qualified multi-tenant deployment, restore drills, multi-tenant authorization review, or evidence explorer. A single-operator dry-run Compose path is provided, but has not been Docker-runtime tested here.
 
 An `approved` candidate is a local operator decision only. It does **not** send evidence to Delphi.
 
@@ -318,21 +319,25 @@ SQLite and a single local process are suitable for this development slice, not t
 │   ├── verifier/                    # recomputation boundary; worker pending
 │   └── registry.js                  # explicit stage status and fail-closed guard
 ├── infra/
-│   ├── docker/                      # evaluation Dockerfile and image guidance
+│   ├── docker/                      # single-host dry-run image and guidance
 │   ├── postgres/                    # production DB plan and migration policy
 │   ├── redis/                       # durable queue design notes
 │   └── terraform/                   # cloud boundary and prerequisites
 ├── docs/
 │   ├── adr/                         # accepted architecture decisions
 │   ├── architecture/                # diagrams, trust model, service boundaries
+│   ├── deploy.md                    # single-host dry-run deployment runbook
 │   ├── product/                     # status and roadmap
 │   ├── runbooks/                    # incident and recovery procedures
 │   ├── screenshots/                 # product captures and capture guide
 │   └── security/                    # data classification
-├── scripts/                         # repo maintenance and screenshot capture
+├── scripts/                         # repo checks, deployment smoke, screenshot capture
+├── test/                            # Node unit and deploy-flow integration tests
+├── .env.example                     # deployment template with blank secrets
+├── docker-compose.yml               # single-host dry-run stack
+├── package-lock.json                # npm workspace lockfile
 ├── .github/                         # CI, CodeQL, issue forms, PR template
 ├── AGENTS.md                        # repository-specific agent instructions
-├── EriCore Product Requirements.md # original product requirements
 ├── PRIVACY.md
 ├── SECURITY.md
 ├── CONTRIBUTING.md
@@ -372,7 +377,7 @@ npm run ericore -- dry-run
 
 ### Data location
 
-To put the SQLite file somewhere else, set `ERICORE_DB_PATH` before starting the process. The database and its WAL files contain account/session records, market/source snapshots, candidate notes, computed facts, and audit events. Protect it as private operator data.
+To put the SQLite file somewhere else, set `DATABASE_PATH` before starting the process. `ERICORE_DB_PATH` remains a compatibility alias. The database and its WAL files contain account/session records, market/source snapshots, candidate notes, computed facts, and audit events. Protect it as private operator data.
 
 ## 11. Operator workflow
 
@@ -453,7 +458,7 @@ Source snapshots and events have SQLite update/delete guards. Those triggers hel
 
 ### Security controls in the local foundation
 
-- Loopback binding by default. Non-loopback binding requires explicit `ERICORE_ALLOW_NETWORK_BIND=true`.
+- Loopback binding by default. Production Compose binds `0.0.0.0` inside the container and publishes only on host loopback behind HTTPS termination.
 - Password hashes use Node's scrypt; session tokens are random and stored as a digest.
 - HttpOnly session cookie, SameSite cookie policy, optional Secure cookie, and CSRF checks on mutations.
 - Request body size cap, static path containment, Content Security Policy, and `nosniff` header.
@@ -486,29 +491,26 @@ See the [STRIDE threat model](docs/THREAT-MODEL.md), [production gap plan](docs/
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `HOST` | `127.0.0.1` | API bind address. Non-loopback bind requires explicit opt-in. |
+| `NODE_ENV` | unset | Set to `production` in Compose to require deployment secrets and safety flags. |
+| `HOST` | `127.0.0.1` | API bind address. Production Compose binds `0.0.0.0` inside the container. |
 | `PORT` | `3000` | Local HTTP port; must be a positive integer. |
-| `ERICORE_DB_PATH` | `./data/ericore.sqlite` | SQLite database file location. |
-| `ERICORE_ALLOW_NETWORK_BIND` | unset | Must be `true` before binding to a non-loopback address. This does not make the app production-ready. |
-| `ERICORE_SECURE_COOKIE` | unset | Set to `true` behind HTTPS to mark cookies Secure. |
-| `DELPHI_API_ACCESS_KEY` | unset | Settings/doctor may report whether this variable exists; current product does not use it to submit or read a Delphi account. |
+| `APP_URL` | Local URL derived from bind/port | Public browser origin in production; must be real HTTPS and is used for origin checks and secure cookies. |
+| `DATABASE_PATH` | `./data/ericore.sqlite` | SQLite database file location. `ERICORE_DB_PATH` is a compatibility alias. |
+| `SESSION_SECRET` | unset | Required in production; 32+ random characters; HMAC key for stored session token digests. |
+| `CSRF_SECRET` | unset | Required in production; 32+ random characters; HMAC key for session CSRF tokens. |
+| `DRY_RUN` | local workspace defaults to dry-run | Must be `true` in production. |
+| `SUPERVISED_LIVE` | `false` in Compose | If set to `true`, production startup fails. |
+| `LIVE_SUBMIT_ENABLED` | `false` in Compose | If set to `true`, production startup fails. Submitter is not implemented. |
 
 Do not commit `.env` files or include secret values in logs, screenshots, issues, or support requests. The browser must never receive a Delphi API key.
 
 ## 17. Container image
 
-The evaluation image is defined in [`infra/docker/Dockerfile`](infra/docker/Dockerfile). It runs the same local Node API as a non-root user and persists SQLite at `/var/lib/ericore`.
-
-```sh
-docker build -f infra/docker/Dockerfile -t ericore-command-center .
-docker run --rm -p 3000:3000 -v ericore-data:/var/lib/ericore ericore-command-center
-```
-
-The container opts into binding within the container network namespace. Publish it only on a trusted local network and do not add production credentials. The image is not yet digest-pinned, scanned, SBOM-attested, or hardened to the target production standard.
+The supported single-host path is [Docker Compose](docker-compose.yml) with the multi-stage image in [`infra/docker/Dockerfile`](infra/docker/Dockerfile). Compose runs as non-root, read-only outside `/data`, keeps SQLite in a named persistent volume, and exposes the port only on host loopback for a local HTTPS reverse proxy. Follow the exact steps in [docs/deploy.md](docs/deploy.md). This is a deployable dry-run workbench, not a production-qualified or multi-tenant service. Docker build/runtime were not available in the implementation environment and still need host verification.
 
 ## 18. Quality, CI, and testing status
 
-GitHub Actions currently run a JavaScript parse check and a CodeQL workflow. `npm run check:syntax` checks source syntax; **it is not a substitute for the product test suite**.
+GitHub Actions install from the lockfile, run syntax and Node's built-in unit/integration tests, run the local doctor, and build the container. `npm run check:syntax` checks source syntax; neither it nor a successful container build is a substitute for a production security review.
 
 The following PRD suites remain required before live operation:
 
@@ -520,11 +522,11 @@ The following PRD suites remain required before live operation:
 - Playwright end-to-end approval and kill-switch flows; WCAG AA and performance checks.
 - Backup/restore drills, supervised run, strike simulation, and release qualification.
 
-See [CI workflow](.github/workflows/ci.yml), [implementation status](docs/product/implementation-status.md), and [contributing requirements](CONTRIBUTING.md). Tests have not been added for every package yet; do not enable live operation based on syntax/CodeQL workflows alone.
+See [CI workflow](.github/workflows/ci.yml), [implementation status](docs/product/implementation-status.md), and [contributing requirements](CONTRIBUTING.md). Tests have not been added for every package; do not enable live operation based on CI passing.
 
 ## 19. Operations and runbooks
 
-Runbooks cover a Delphi API outage, source outage, strike response, contract change, key rotation, and backup/restore. They are available in [`docs/runbooks`](docs/runbooks/README.md). The local build does not yet page operators or schedule backups. Operational documents describe the intended production response and identify the procedures that still require infrastructure.
+Runbooks cover a Delphi API outage, source outage, strike response, contract change, key rotation, and backup/restore. They are available in [`docs/runbooks`](docs/runbooks/README.md). The single-operator deploy and maintenance steps are in [`docs/deploy.md`](docs/deploy.md). The local build does not page operators or schedule backups.
 
 ## 20. Implementation status and roadmap
 
@@ -575,7 +577,7 @@ The current contract, terms, quota/entry-state checks, secure submitter, durable
 
 ### Can I use this as a multi-tenant hosted app?
 
-No. Authentication and SQLite provide a local owner workspace foundation, not production tenant isolation. PostgreSQL RLS, role authorization, secrets, rate limiting, deployment controls, and security review remain pending.
+No. Authentication and SQLite provide a single-operator workspace, not production tenant isolation. PostgreSQL RLS, hosted identity, distributed rate limiting, alerting, restore qualification, and independent security review remain pending.
 
 ### Why are there service folders that are not production services?
 
@@ -583,7 +585,7 @@ They provide explicit ownership, interfaces, fail-closed status descriptors, and
 
 ### Where can I see the original product requirements?
 
-Read [`EriCore Product Requirements.md`](EriCore%20Product%20Requirements.md). Current implementation differences are summarized in [implementation status](docs/product/implementation-status.md).
+The product requirements document is excluded from this repository. Current implementation differences are summarized in [implementation status](docs/product/implementation-status.md) and the [roadmap](docs/product/roadmap.md).
 
 ## 25. External references
 
