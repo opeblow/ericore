@@ -65,30 +65,30 @@ The documents were prepared from a review of the local workspace and the attache
 
 ```text
 .
-??? .well-known/
-?   ??? security.txt
-??? docs/
-?   ??? architecture/
-?   ?   ??? ericore-system-architecture.svg
-?   ??? ASVS-CHECKLIST.md
-?   ??? COMPLIANCE.md
-?   ??? DATA-MAP.md
-?   ??? DECISIONS.md
-?   ??? INCIDENT-RESPONSE.md
-?   ??? LAUNCH-CHECKLIST.md
-?   ??? LOAD-TEST.md
-?   ??? PRODUCTION-PLAN.md
-?   ??? THREAT-MODEL.md
-??? .gitignore
-??? CHANGELOG.md
-??? CODE_OF_CONDUCT.md
-??? CONTRIBUTING.md
-??? GOVERNANCE.md
-??? LICENSE
-??? PRIVACY.md
-??? README.md
-??? SECURITY.md
-??? SUPPORT.md
+|-- .well-known/
+|   \-- security.txt
+|-- docs/
+|   |-- architecture/
+|   |   \-- ericore-system-architecture.svg
+|   |-- ASVS-CHECKLIST.md
+|   |-- COMPLIANCE.md
+|   |-- DATA-MAP.md
+|   |-- DECISIONS.md
+|   |-- INCIDENT-RESPONSE.md
+|   |-- LAUNCH-CHECKLIST.md
+|   |-- LOAD-TEST.md
+|   |-- PRODUCTION-PLAN.md
+|   \-- THREAT-MODEL.md
+|-- .gitignore
+|-- CHANGELOG.md
+|-- CODE_OF_CONDUCT.md
+|-- CONTRIBUTING.md
+|-- GOVERNANCE.md
+|-- LICENSE
+|-- PRIVACY.md
+|-- README.md
+|-- SECURITY.md
+\-- SUPPORT.md
 ```
 
 ## Responsible disclosure
@@ -98,4 +98,5 @@ Do not publish exploitable details in public issues. Use [GitHub private vulnera
 ## License
 
 Documentation and included assets are provided under the [MIT License](LICENSE).
+
 
