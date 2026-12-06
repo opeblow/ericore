@@ -1,0 +1,1 @@
+{"name":"@ericore/service-orchestrator","private":true,"type":"module","exports":"./src/workflow.js","engines":{"node":">=22.5"}}
