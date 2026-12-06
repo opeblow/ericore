@@ -1,0 +1,11 @@
+.git
+.github
+.agents
+.codex
+.aws
+node_modules
+data
+coverage
+*.sqlite*
+.env*
+!*.example
