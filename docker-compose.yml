@@ -1,0 +1,37 @@
+services:
+  ericore:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile
+    image: ericore:local
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      APP_URL: ${APP_URL:?Set APP_URL to the public HTTPS origin}
+      DATABASE_PATH: /data/ericore.sqlite
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      CSRF_SECRET: ${CSRF_SECRET:?Set CSRF_SECRET in .env}
+      DRY_RUN: "true"
+      SUPERVISED_LIVE: "false"
+      LIVE_SUBMIT_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - ericore-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  ericore-data:
