@@ -20,7 +20,7 @@ Initial inventory based on current code and target architecture. Retention perio
 
 ## Processors and residency
 
-No production identity, analytics, email or error-monitoring processor is configured. Current outbound reads contact public market metadata and allowlisted public source endpoints; those providers observe network metadata and requested paths. Before launch, list all identity, cloud, email, monitoring, support, KMS, storage and CDN/WAF processors, regions, subprocessors, data categories, retention and DPA status. No third-party trackers on authenticated pages. Production data must never be copied to dev/staging; use synthetic fixtures.
+No production identity, analytics, email or error-monitoring processor is configured. Current outbound reads contact public market metadata and PEGELONLINE endpoints; those providers observe network metadata and requested paths. Before launch, list all identity, cloud, email, monitoring, support, KMS, storage and CDN/WAF processors, regions, subprocessors, data categories, retention and DPA status. No third-party trackers on authenticated pages. Production data must never be copied to dev/staging; use synthetic fixtures.
 
 ## Rights workflow
 
