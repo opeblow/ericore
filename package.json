@@ -16,6 +16,9 @@
     "start": "node apps/command-center/api/src/server.js",
     "ericore": "node apps/cli/src/index.js",
     "dev:command-center": "node apps/command-center/api/src/server.js",
-    "check:syntax": "node scripts/check-syntax.mjs"
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "test": "node --test",
+    "doctor": "node apps/cli/src/index.js doctor",
+    "smoke:deploy": "node scripts/smoke-deploy.mjs"
   }
 }
