@@ -1,5 +1,6 @@
 node_modules/
 .turbo/
+.vercel/
 dist/
 coverage/
 .env
@@ -14,3 +15,6 @@ Thumbs.db
 
 # Competition-sensitive source requirements
 /EriCore Product Requirements.md
+
+# Private live strategy (competition-sensitive)
+/private/

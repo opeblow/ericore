@@ -38,6 +38,7 @@
 - [9. Repository map](#9-repository-map)
 - [10. Quick start](#10-quick-start)
 - [Deploy the single-operator dry-run workbench](docs/deploy.md)
+- [Deploy the static Command Center on Vercel](docs/vercel.md)
 - [11. Operator workflow](#11-operator-workflow)
 - [12. CLI reference](#12-cli-reference)
 - [13. Local API reference](#13-local-api-reference)
@@ -69,8 +70,9 @@
 | Demo video | Met | [youtu.be/ZMmTcieclGw](https://youtu.be/ZMmTcieclGw) |
 | Working demo URL | Met (dry-run) | `https://ericore.onrender.com` returned HTTP 200 on 2026-12-08; the free instance may sleep or reset |
 | README explains product, architecture, operation, and limits | Met | this file and `docs/` |
-| Reproducible local run | Met | `npm test` → 12 passed; `npm run check:syntax`; `npm run doctor` |
+| Reproducible local run | Met | `npm test` → 13 passed; `npm run check:syntax`; `npm run doctor` |
 | CI configuration | Met (baseline) | `.github/workflows/ci.yml` runs install, syntax, tests, doctor, and image build |
+| Vercel static frontend path | Prepared | `docs/vercel.md`, `vercel.json`, and `test/vercel-proxy.test.js`; deploy requires a Vercel login |
 | Live agent entry | Not met | no live submit path; see the competition table below |
 
 ### Competition requirements
@@ -105,7 +107,7 @@
 ### Verification run
 
 ```text
-npm test                 12 passed, 0 failed
+npm test                 13 passed, 0 failed
 npm run check:syntax     JavaScript syntax checks passed
 npm run doctor           status: ready; mode: dry-run; liveSubmissionEnabled: false
 curl https://ericore.onrender.com/   HTTP 200

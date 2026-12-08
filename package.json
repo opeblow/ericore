@@ -4,6 +4,14 @@
   "private": true,
   "description": "Evidence mining platform monorepo",
   "type": "module",
+  "packageManager": "npm@11.20.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "11.20.0",
+      "onFail": "warn"
+    }
+  },
   "workspaces": [
     "apps/cli",
     "apps/command-center/api",
@@ -19,6 +27,7 @@
     "check:syntax": "node scripts/check-syntax.mjs",
     "test": "node --test",
     "doctor": "node apps/cli/src/index.js doctor",
-    "smoke:deploy": "node scripts/smoke-deploy.mjs"
+    "smoke:deploy": "node scripts/smoke-deploy.mjs",
+    "preflight:deploy": "node scripts/preflight-deploy.mjs"
   }
 }

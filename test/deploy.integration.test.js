@@ -97,3 +97,27 @@ test('invalid SQLite storage prevents the API from listening',async()=>{
     await rm(dataDir,{recursive:true,force:true});
   }
 });
+
+test('production deployment starts dry-run with secure session cookies',async t=>{
+  const dataDir=await mkdtemp(join(tmpdir(),'ericore-production-deploy-test-'));
+  const port=await reservePort(),base=`http://127.0.0.1:${port}`;
+  const child=spawn(process.execPath,['apps/command-center/api/src/server.js'],{cwd:root,stdio:'ignore',env:{
+    ...process.env,NODE_ENV:'production',HOST:'127.0.0.1',PORT:String(port),APP_URL:'https://ericore.deploy.test',
+    DATABASE_PATH:join(dataDir,'ericore.sqlite'),SESSION_SECRET:'s'.repeat(64),CSRF_SECRET:'c'.repeat(64),
+    DRY_RUN:'true',SUPERVISED_LIVE:'false',LIVE_SUBMIT_ENABLED:'false',
+  }});
+  t.after(async()=>{if(child.exitCode===null){child.kill('SIGTERM');await Promise.race([once(child,'exit'),new Promise(resolveWait=>setTimeout(resolveWait,2000))]);}await rm(dataDir,{recursive:true,force:true});});
+  await waitReady(base,child);
+  const response=await fetch(`${base}/api/setup`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'deploy-owner@example.test',password:'A-secure-deploy-passphrase-2026',workspace:'Production dry-run'})});
+  assert.equal(response.status,201,await response.clone().text());
+  const cookies=response.headers.getSetCookie();
+  assert.equal(cookies.length,2);
+  assert.match(cookies.find(value=>value.startsWith('ericore_session=')),/HttpOnly; SameSite=Strict; Path=\/; Max-Age=604800; Secure/);
+  assert.match(cookies.find(value=>value.startsWith('ericore_csrf=')),/SameSite=Strict; Path=\/; Max-Age=604800; Secure/);
+  const cookie=cookies.map(value=>value.split(';')[0]).join('; ');
+  const session=await (await fetch(`${base}/api/session`,{headers:{cookie}})).json();
+  assert.equal(session.needsSetup,false);
+  const settings=await (await fetch(`${base}/api/settings`,{headers:{cookie}})).json();
+  assert.equal(settings.liveSubmissionEnabled,false);
+  assert.equal(settings.contractVerified,false);
+});

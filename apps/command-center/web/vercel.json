@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node -e \"console.log('Static web client: no compilation required')\"",
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/proxy?prefix=api&path=:path*" },
+    { "source": "/health/:path*", "destination": "/api/proxy?prefix=health&path=:path*" }
+  ]
+}
