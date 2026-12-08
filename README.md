@@ -1,3 +1,6 @@
+> **Live demo:** [https://ericore.onrender.com](https://ericore.onrender.com)
+> Single-operator, dry-run demo. Free-hosted database records may reset after service restarts.
+
 # EriCore Evidence Platform
 
 <p align="center">
