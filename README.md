@@ -26,6 +26,7 @@
 
 ## Table of contents
 
+- [Hackathon submission readiness](#hackathon-submission-readiness)
 - [1. Product at a glance](#1-product-at-a-glance)
 - [2. The problem](#2-the-problem)
 - [3. Product principles](#3-product-principles)
@@ -53,6 +54,64 @@
 - [23. License](#23-license)
 - [24. Frequently asked questions](#24-frequently-asked-questions)
 - [25. External references](#25-external-references)
+
+---
+
+## Hackathon submission readiness
+
+**Checked:** 2026-12-08 against the [DoraHacks listing](https://dorahacks.io/hackathon/delphi-agent-competition2) and the [Delphi competition rules](https://competition.delphi.fyi/). **Verdict:** this repository is ready to submit as a **working dry-run demo**, but it does **not** yet satisfy the live competition requirements for prize eligibility. The Delphi submitter is intentionally disabled. Do not describe this build as a live competing agent.
+
+### Submission package
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Public build repository | Met | [github.com/opeblow/ericore](https://github.com/opeblow/ericore) is public |
+| Demo video | Met | [youtu.be/ZMmTcieclGw](https://youtu.be/ZMmTcieclGw) |
+| Working demo URL | Met (dry-run) | `https://ericore.onrender.com` returned HTTP 200 on 2026-12-08; the free instance may sleep or reset |
+| README explains product, architecture, operation, and limits | Met | this file and `docs/` |
+| Reproducible local run | Met | `npm test` → 12 passed; `npm run check:syntax`; `npm run doctor` |
+| CI configuration | Met (baseline) | `.github/workflows/ci.yml` runs install, syntax, tests, doctor, and image build |
+| Live agent entry | Not met | no live submit path; see the competition table below |
+
+### Competition requirements
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Registered wallet, DoraHacks entry, and agent name | Operational | must be completed by the entrant; not verifiable in code |
+| Delphi API key, live terms acceptance, and contract verification | Not met | `npm run doctor` reports `liveSubmissionEnabled: false`, `contractVerified: false` |
+| Agent identity headers (`X-Agent-Id`, `X-Agent-Harness`, `X-Agent-Model`) | Not met | no Delphi client or sender exists; `services/submitter/src/index.js` |
+| Live evidence submission and receipt polling | Not met (disabled) | `submitEvidence()` throws; `docs/product/implementation-status.md` |
+| At least 10 judged submissions across 3 markets | Not met | requires live submission; this build has no judged receipts |
+| 3 submissions per market; 3 files per submission | Partial | limits exist in `packages/policy/src/index.js`; no live quota ledger |
+| 5 submissions per UTC hour | Partial | `LIMITS.hourly` gate check; no UTC token bucket wired |
+| 8,000-character note; decisive fact in first 300 characters | Met (gate) | `evaluateCandidate` in `packages/policy/src/index.js`; `test/policy-compute.test.js` |
+| Banned odds, prices, probability, and trading wording | Met (gate) | `BANNED` regex in `packages/policy/src/index.js`; policy test |
+| WAF “table” pattern sanitizer | Implemented, test gap | `sanitizeWafPattern` exists; no dedicated WAF regression test |
+| Deterministic idempotency key | Partial | `idempotencyKey()` exists; no submitter consumes it |
+| Direction lock (no both sides of a market) | Not met | no direction enforcement in the gate or state machine |
+| Duplicate refunds (10 per 24 hours) | Not met | limit constant only; no refund reconciliation |
+| Duplicate and novelty scoring | Partial | fingerprint, Bloom filter, and Jaccard similarity in `services/novelty`; not wired to a submit path |
+| Evidence cutoff and market status | Met (local) | market feed normalization removes odds; UI shows cutoff and status |
+| New-market detection within 2 minutes | Partial | conditional poller exists; no continuous scheduler loop in this build |
+| Primary-measurement compute with method and input hash | Met (one adapter end to end) | Theil–Sen, recession, ensemble, and counter methods in `packages/compute`; PEGELONLINE wired through the API |
+| Snapshot-backed provenance | Met (local) | `source_snapshots`, `computed_facts`, and `attachProvenance` in `packages/persistence` and `packages/compute` |
+| Independent verifier | Not met | `verifyRecomputation` boundary only; no independent worker or re-fetch |
+| Hash-chained audit log | Met (local) | immutable `events` triggers and `appendEvent` in `packages/persistence`; `/api/audit/verify` |
+| Strike guard and kill switch | Met (local) | gate halts at 2 strikes; control API covered by `test/deploy.integration.test.js` |
+| Secrets kept out of the browser | Met (local) | no API-key input or submit path in the web tier; doctor checks presence only |
+| PostgreSQL row-level security and multi-tenant isolation | Not met | local SQLite, single-operator slice |
+| Alerts, tracing, and backup/restore | Not met | runbook and plan documents only |
+
+### Verification run
+
+```text
+npm test                 12 passed, 0 failed
+npm run check:syntax     JavaScript syntax checks passed
+npm run doctor           status: ready; mode: dry-run; liveSubmissionEnabled: false
+curl https://ericore.onrender.com/   HTTP 200
+```
+
+**Bottom line:** the submission package is ready for a dry-run demo, but the live prize requirements are not met. Closing them requires a reviewed Delphi adapter, terms acceptance, secret isolation, outbox and receipt handling, a UTC quota ledger, direction lock, and an independent verifier. The repository deliberately fails closed until those controls exist.
 
 ---
 
